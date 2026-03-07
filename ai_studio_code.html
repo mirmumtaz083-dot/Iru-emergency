@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Iru Emergency Ultra</title>
+    
+    <style>
+        /* --- 1. CORE & RESET (OFFLINE) --- */
+        :root {
+            --primary: #FF3B30; /* Red */
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+            --text: #000000;
+            --subtext: #8E8E93;
+            --blue: #007AFF;
+            --green: #34C759;
+            --orange: #FF9500;
+            --purple: #AF52DE;
+            --dark: #1C1C1E;
+            --radius: 16px;
+            --shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0; padding: 0;
+            color: var(--text);
+            /* SCROLL FIX: Padding ensures content isn't hidden behind fixed header/footer */
+            padding-top: 170px; 
+            padding-bottom: 90px;
+        }
+
+        /* --- 2. HEADER (FIXED) --- */
+        .header-fixed {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .top-row {
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo h1 { margin: 0; font-size: 22px; font-weight: 800; }
+        .logo span { color: var(--primary); }
+        .logo p { margin: 0; font-size: 11px; color: var(--subtext); font-weight: 600; letter-spacing: 0.5px; }
+
+        /* Tools (Whistle & Torch) */
+        .tools { display: flex; gap: 10px; }
+        .tool-btn {
+            width: 38px; height: 38px;
+            border-radius: 50%; border: none;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-whistle { background: var(--orange); color: white; }
+        .btn-torch { background: var(--dark); color: white; }
+        .tool-btn:active { transform: scale(0.9); }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        /* Search & Tabs */
+        .search-box { padding: 0 20px 10px; }
+        .search-input {
+            width: 100%; padding: 10px 15px;
+            border-radius: 10px; border: none;
+            background: #E5E5EA; font-size: 15px;
+        }
+
+        .tabs-row {
+            padding: 5px 20px 15px;
+            overflow-x: auto; white-space: nowrap;
+            scrollbar-width: none;
+        }
+        .tabs-row::-webkit-scrollbar { display: none; }
+        
+        .chip {
+            display: inline-block; padding: 6px 14px; margin-right: 8px;
+            background: #E5E5EA; border-radius: 20px;
+            font-size: 12px; font-weight: 600; color: var(--subtext);
+            transition: 0.2s;
+        }
+        .chip.active { background: var(--dark); color: white; }
+
+        /* --- 3. MAIN CONTENT (LIST) --- */
+        .view-section { display: none; padding: 0 20px; }
+        .view-section.active { display: block; }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px; margin-bottom: 12px;
+            display: flex; align-items: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.1s;
+        }
+        .card:active { transform: scale(0.97); background: #f9f9f9; }
+
+        .icon-sq {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 15px; flex-shrink: 0;
+            color: white;
+        }
+        .icon-sq svg { width: 24px; height: 24px; fill: currentColor; }
+
+        .info { flex: 1; }
+        .info h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--text); }
+        .info p { margin: 0; font-size: 12px; color: var(--subtext); }
+
+        .action-arrow { color: #C7C7CC; }
+
+        /* --- 4. NEW FEATURE: PERSONAL CONTACTS --- */
+        .contact-form {
+            background: white; padding: 20px; border-radius: var(--radius);
+            box-shadow: var(--shadow); margin-bottom: 20px;
+        }
+        .contact-input {
+            width: 100%; padding: 12px; margin-bottom: 10px;
+            border: 1px solid #E5E5EA; border-radius: 8px; font-size: 14px;
+        }
+        .btn-add {
+            width: 100%; padding: 12px; background: var(--blue); color: white;
+            border: none; border-radius: 8px; font-weight: 600;
+        }
+        .del-btn {
+            background: #FF3B30; color: white; border: none;
+            width: 30px; height: 30px; border-radius: 50%;
+            font-size: 12px; margin-left: 10px;
+        }
+
+        /* --- 5. OLD FEATURES (Timer & First Aid) --- */
+        .timer-box {
+            text-align: center; background: white; padding: 30px;
+            border-radius: var(--radius); box-shadow: var(--shadow);
+        }
+        .timer-display { font-size: 48px; font-weight: 800; margin: 20px 0; font-variant-numeric: tabular-nums; }
+        
+        .aid-card {
+            background: white; border-left: 5px solid var(--primary);
+            padding: 15px; margin-bottom: 15px; border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        /* --- 6. MODAL (DETAIL VIEW) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 2000;
+            display: none; align-items: flex-end;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.open { display: flex; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-sheet {
+            background: white; width: 100%;
+            border-top-left-radius: 24px; border-top-right-radius: 24px;
+            padding: 30px 24px;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+        }
+        .m-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .m-title { font-size: 22px; font-weight: 800; }
+        .m-close { background: #F2F2F7; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+        
+        .m-desc { font-size: 15px; line-height: 1.6; color: #555; margin-bottom: 25px; }
+        .m-num { font-size: 32px; font-weight: 800; color: var(--primary); display: block; margin-bottom: 20px; }
+        
+        .call-now-btn {
+            display: block; width: 100%; padding: 16px;
+            background: var(--green); color: white;
+            text-align: center; border-radius: 16px; text-decoration: none;
+            font-weight: 700; font-size: 18px;
+        }
+
+        /* --- 7. BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex; justify-content: space-around;
+            padding: 10px 0 25px; z-index: 1000;
+        }
+        .nav-item { text-align: center; font-size: 10px; color: var(--subtext); padding: 5px 10px; flex: 1; }
+        .nav-item svg { width: 24px; height: 24px; display: block; margin: 0 auto 4px; fill: currentColor; }
+        .nav-item.active { color: var(--blue); }
+
+        /* Flashlight */
+        #flashScreen { position: fixed; top:0; left:0; right:0; bottom:0; background:white; z-index:9999; display:none; }
+
+        /* Colors */
+        .bg-red { background: var(--primary); }
+        .bg-blue { background: var(--blue); }
+        .bg-green { background: var(--green); }
+        .bg-orange { background: var(--orange); }
+        .bg-purple { background: var(--purple); }
+        .bg-dark { background: var(--dark); }
+
+    </style>
+</head>
+<body>
+
+    <!-- FIXED HEADER -->
+    <div class="header-fixed">
+        <div class="top-row">
+            <div class="logo">
+                <h1>Iru <span>Ultra</span></h1>
+                <p>Bandipora Offline App</p>
+            </div>
+            <div class="tools">
+                <button class="tool-btn btn-whistle" onclick="toggleWhistle()" id="whistleBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+                <button class="tool-btn btn-torch" onclick="toggleFlashlight()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6A4.997 4.997 0 0 1 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search (e.g. Traffic, Blood)..." onkeyup="renderList()">
+        </div>
+
+        <div class="tabs-row">
+            <div class="chip active" onclick="filterList('All', this)">All</div>
+            <div class="chip" onclick="filterList('Emergency', this)">Emergency</div>
+            <div class="chip" onclick="filterList('Medical', this)">Medical</div>
+            <div class="chip" onclick="filterList('Utility', this)">Utility</div>
+            <div class="chip" onclick="filterList('Admin', this)">Admin</div>
+        </div>
+    </div>
+
+    <!-- VIEW 1: HOME (SERVICES LIST) -->
+    <div id="view-home" class="view-section active">
+        <div id="listContainer"></div>
+    </div>
+
+    <!-- VIEW 2: NEW FEATURE - PERSONAL CONTACTS -->
+    <div id="view-contacts" class="view-section">
+        <h2 style="margin-top:0;">👤 My Family Contacts</h2>
+        <div class="contact-form">
+            <input type="text" id="cName" class="contact-input" placeholder="Name (e.g. Papa)">
+            <input type="tel" id="cNum" class="contact-input" placeholder="Number">
+            <button class="btn-add" onclick="addContact()">Save Contact</button>
+        </div>
+        <div id="contactsList">
+            <!-- Saved contacts will appear here -->
+        </div>
+        <p style="font-size:12px; color:#888; text-align:center;">Contacts are saved offline on your phone.</p>
+    </div>
+
+    <!-- VIEW 3: SAFETY TIMER -->
+    <div id="view-timer" class="view-section">
+        <div class="timer-box">
+            <h2 style="margin:0;">⏱️ Safety Timer</h2>
+            <p style="color:#666; font-size:13px;">Alarm will ring if timer hits zero.</p>
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <button class="btn-add" style="background:var(--primary); margin-bottom:10px;" onclick="stopTimer()">STOP ALARM</button>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-add" style="background:var(--blue);" onclick="startTimer(5)">5 Min</button>
+                <button class="btn-add" style="background:var(--blue);" onclick="startTimer(10)">10 Min</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 4: FIRST AID -->
+    <div id="view-aid" class="view-section">
+        <h2 style="margin-top:0;">⛑️ First Aid Guide</h2>
+        <div class="aid-card">
+            <h3 style="margin:0 0 5px; color:var(--primary);">CPR (Heart Attack)</h3>
+            <p style="margin:0; font-size:13px;">Push hard & fast in center of chest (100-120/min). Call 108.</p>
+        </div>
+        <div class="aid-card">
+            <h3 style="margin:0 0 5px; color:var(--orange);">Burns (जलना)</h3>
+            <p style="margin:0; font-size:13px;">Pour cool water for 20 mins. Do NOT use ice/butter. Cover loosely.</p>
+        </div>
+        <div class="aid-card">
+            <h3 style="margin:0 0 5px; color:var(--primary);">Bleeding (खून)</h3>
+            <p style="margin:0; font-size:13px;">Apply direct pressure with clean cloth. Elevate injury.</p>
+        </div>
+    </div>
+
+    <!-- MODAL: DETAIL VIEW -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-sheet">
+            <div class="m-header">
+                <div class="m-title" id="mTitle">Service</div>
+                <button class="m-close" onclick="closeModalForce()">×</button>
+            </div>
+            <div class="m-desc" id="mDesc">Description here</div>
+            <div class="m-num" id="mNum">100</div>
+            <a href="#" id="mBtn" class="call-now-btn">CALL NOW</a>
+        </div>
+    </div>
+
+    <!-- FLASHLIGHT -->
+    <div id="flashScreen" onclick="toggleFlashlight()"></div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchView('home', this)">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Home
+        </div>
+        <div class="nav-item" onclick="switchView('contacts', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Family
+        </div>
+        <div class="nav-item" onclick="switchView('timer', this)">
+            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+            Timer
+        </div>
+        <div class="nav-item" onclick="switchView('aid', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></svg>
+            First Aid
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DATA (22 Services) ---
+        // Icons as SVG strings
+        const icons = {
+            shield: '<svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>',
+            star: '<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>',
+            amb: '<svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
+            fire: '<svg viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>',
+            bolt: '<svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>',
+            water: '<svg viewBox="0 0 24 24"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg>',
+            arrow: '<svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>'
+        };
+
+        const db = [
+            { name: "PCR Bandipora", cat: "Emergency", num: "01957225278", icon: icons.shield, color: "bg-blue", desc: "Main Police Control Room for Bandipora. Call for crimes or accidents." },
+            { name: "National Emergency", cat: "Emergency", num: "112", icon: icons.star, color: "bg-red", desc: "All-in-one number for Police, Fire, and Ambulance." },
+            { name: "Ambulance", cat: "Medical", num: "108", icon: icons.amb, color: "bg-green", desc: "Free Medical Transport for critical patients." },
+            { name: "Fire Brigade", cat: "Emergency", num: "101", icon: icons.fire, color: "bg-orange", desc: "Report fire outbreaks or rescue needs." },
+            { name: "Disaster Mgmt", cat: "Emergency", num: "01957226085", icon: icons.water, color: "bg-dark", desc: "DC Office Bandipora Control Room for floods/snow." },
+            { name: "Electricity (PDD)", cat: "Utility", num: "1912", icon: icons.bolt, color: "bg-orange", desc: "Report power cuts or dangerous wires." },
+            { name: "Water (PHE)", cat: "Utility", num: "18001807045", icon: icons.water, color: "bg-blue", desc: "Jal Shakti helpline for water supply issues." },
+            { name: "Women Helpline", cat: "Emergency", num: "181", icon: icons.shield, color: "bg-purple", desc: "24/7 support for women in distress." },
+            { name: "Child Helpline", cat: "Emergency", num: "1098", icon: icons.star, color: "bg-green", desc: "Protection for children in need." },
+            { name: "Cyber Crime", cat: "Emergency", num: "1930", icon: icons.shield, color: "bg-dark", desc: "Report online financial fraud immediately." },
+            { name: "Blood Bank", cat: "Medical", num: "01942474276", icon: icons.amb, color: "bg-red", desc: "SMHS/Lal Ded Blood Bank Srinagar." },
+            { name: "SDRF Control", cat: "Emergency", num: "01942455179", icon: icons.shield, color: "bg-dark", desc: "State Disaster Response Force Headquarter." },
+            { name: "Traffic Police", cat: "Admin", num: "103", icon: icons.shield, color: "bg-blue", desc: "Traffic updates and highway status." },
+            { name: "Tourist Police", cat: "Admin", num: "18001807043", icon: icons.star, color: "bg-green", desc: "Assistance for tourists in J&K." },
+            { name: "Drug De-addiction", cat: "Medical", num: "14446", icon: icons.amb, color: "bg-purple", desc: "Tele-Manas helpline for addiction counseling." },
+            { name: "Forest Dept", cat: "Admin", num: "18001807106", icon: icons.tree, color: "bg-green", desc: "Report wild animal conflicts or forest fire." },
+            { name: "Food & Supplies", cat: "Utility", num: "1967", icon: icons.star, color: "bg-orange", desc: "CAPD Ration card and food complaints." },
+            { name: "Senior Citizen", cat: "Medical", num: "14567", icon: icons.shield, color: "bg-blue", desc: "Elder Line: Support for senior citizens." },
+            { name: "Anti-Corruption", cat: "Admin", num: "18001807102", icon: icons.shield, color: "bg-red", desc: "Report bribery or corruption." },
+            { name: "Sheep Husbandry", cat: "Admin", num: "01957225255", icon: icons.star, color: "bg-dark", desc: "Veterinary services Bandipora." },
+            { name: "Municipality", cat: "Utility", num: "01957225026", icon: icons.water, color: "bg-green", desc: "Sanitation and garbage complaints." },
+            { name: "Doctor on Call", cat: "Medical", num: "104", icon: icons.amb, color: "bg-blue", desc: "Get medical advice over phone." }
+        ];
+
+        // --- 2. RENDER LIST ---
+        function renderList(filter = 'All') {
+            const list = document.getElementById('listContainer');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+
+            const filtered = db.filter(s => {
+                const c = filter === 'All' || s.cat === filter;
+                const t = s.name.toLowerCase().includes(search);
+                return c && t;
+            });
+
+            filtered.forEach(s => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.onclick = () => openModal(s); // Click to open Detail View
+                el.innerHTML = `
+                    <div class="icon-sq ${s.color}">${s.icon}</div>
+                    <div class="info">
+                        <h3>${s.name}</h3>
+                        <p>${s.desc.substring(0,35)}...</p>
+                    </div>
+                    <div class="action-arrow">${icons.arrow}</div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        function filterList(cat, btn) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            renderList(cat);
+        }
+
+        // --- 3. DETAIL MODAL ---
+        const modal = document.getElementById('modalOverlay');
+        function openModal(s) {
+            document.getElementById('mTitle').innerText = s.name;
+            document.getElementById('mDesc').innerText = s.desc;
+            document.getElementById('mNum').innerText = s.num;
+            document.getElementById('mBtn').href = `tel:${s.num}`;
+            modal.classList.add('open');
+        }
+        function closeModal(e) { if(e.target === modal) modal.classList.remove('open'); }
+        function closeModalForce() { modal.classList.remove('open'); }
+
+        // --- 4. NEW FEATURE: FAMILY CONTACTS ---
+        function loadContacts() {
+            const list = document.getElementById('contactsList');
+            const data = JSON.parse(localStorage.getItem('iruContacts') || '[]');
+            list.innerHTML = '';
+            
+            if(data.length === 0) list.innerHTML = '<p style="text-align:center; color:#999;">No contacts added.</p>';
+
+            data.forEach((c, index) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <div class="icon-sq bg-green" style="border-radius:50%;">${icons.star}</div>
+                    <div class="info">
+                        <h3>${c.name}</h3>
+                        <p>${c.num}</p>
+                    </div>
+                    <a href="tel:${c.num}" style="text-decoration:none; color:var(--green); font-weight:bold;">CALL</a>
+                    <button class="del-btn" onclick="delContact(${index})">X</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function addContact() {
+            const name = document.getElementById('cName').value;
+            const num = document.getElementById('cNum').value;
+            if(!name || !num) return alert("Enter Name and Number");
+            
+            const data = JSON.parse(localStorage.getItem('iruContacts') || '[]');
+            data.push({name, num});
+            localStorage.setItem('iruContacts', JSON.stringify(data));
+            
+            document.getElementById('cName').value = '';
+            document.getElementById('cNum').value = '';
+            loadContacts();
+        }
+
+        function delContact(index) {
+            const data = JSON.parse(localStorage.getItem('iruContacts') || '[]');
+            data.splice(index, 1);
+            localStorage.setItem('iruContacts', JSON.stringify(data));
+            loadContacts();
+        }
+
+        // --- 5. UTILS (Whistle, Torch, Timer) ---
+        // Whistle
+        let osc;
+        function toggleWhistle() {
+            const btn = document.getElementById('whistleBtn');
+            if(osc) {
+                osc.stop(); osc = null;
+                btn.style.animation = 'none';
+            } else {
+                const AudioC = window.AudioContext || window.webkitAudioContext;
+                if(!AudioC) return alert("Audio Error");
+                const ctx = new AudioC();
+                osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(3000, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                btn.style.animation = 'pulse 0.5s infinite';
+            }
+        }
+        
+        // Torch
+        function toggleFlashlight() {
+            const ov = document.getElementById('flashScreen');
+            ov.style.display = (ov.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Timer
+        let timerInt;
+        let time = 0;
+        function startTimer(min) {
+            clearInterval(timerInt);
+            time = min * 60;
+            updateTimer();
+            timerInt = setInterval(() => {
+                time--;
+                updateTimer();
+                if(time <= 0) {
+                    clearInterval(timerInt);
+                    toggleWhistle(); // Ring Alarm
+                    alert("ALARM!");
+                }
+            }, 1000);
+        }
+        function stopTimer() {
+            clearInterval(timerInt);
+            time = 0;
+            updateTimer();
+            if(osc) toggleWhistle(); // Stop alarm
+        }
+        function updateTimer() {
+            const m = Math.floor(time / 60).toString().padStart(2,'0');
+            const s = (time % 60).toString().padStart(2,'0');
+            document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+        }
+
+        // --- 6. NAVIGATION ---
+        function switchView(id, btn) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-'+id).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            btn.classList.add('active');
+            
+            window.scrollTo(0,0);
+        }
+
+        // Init
+        renderList();
+        loadContacts();
+
+    </script>
+</body>
+</html>
